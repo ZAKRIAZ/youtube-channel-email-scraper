@@ -144,6 +144,22 @@ def _csv_cell(value: Any) -> Any:
     return value
 
 
+def prefer_utf8(stream: IO[str]) -> None:
+    """Switch a real text stream (stdout) to UTF-8 before rows are written to it.
+
+    Rows carry emoji and accented text from channel names and bios, and on Windows (Python 3.14
+    or older) a redirected stdout defaults to a legacy code page such as cp1252: an emoji would
+    then crash the CLI after the run was billed, and accented text would not be valid UTF-8.
+    """
+    reconfigure = getattr(stream, "reconfigure", None)
+    encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+    if reconfigure is not None and encoding != "utf8":
+        try:
+            reconfigure(encoding="utf-8")
+        except (ValueError, OSError):  # pragma: no cover - a stream that cannot switch keeps its own
+            pass
+
+
 def write_rows(rows: Sequence[Dict[str, Any]], fmt: str, stream: IO[str]) -> None:
     """Write rows as json, jsonl or csv (columns in first-seen order)."""
     if fmt == "json":
@@ -214,6 +230,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"Pass --max-creators {min(listed, 300)} to look them all up.")
 
     if args.dry_run:
+        prefer_utf8(sys.stdout)
         json.dump(run_input, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
         return EXIT_OK
@@ -253,6 +270,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         with open(args.output, "w", encoding="utf-8", newline=newline) as handle:
             write_rows(rows, args.format, handle)
     else:
+        prefer_utf8(sys.stdout)
         write_rows(rows, args.format, sys.stdout)
         sys.stdout.flush()
 

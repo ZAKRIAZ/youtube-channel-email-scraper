@@ -17,10 +17,10 @@ from .helpers import ROW_WITHOUT_EMAIL, SAMPLE_ROW, TOKEN, FakeHTTP, http_error,
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def run_cli(argv, replies=None, env=None):
+def run_cli(argv, replies=None, env=None, out=None):
     """Run cli.main with fake HTTP; return (exit_code, stdout, stderr, fake)."""
     fake = FakeHTTP(replies or [])
-    out, err = io.StringIO(), io.StringIO()
+    out, err = out or io.StringIO(), io.StringIO()
     environ = {"APIFY_TOKEN": TOKEN} if env is None else env
     with mock.patch("urllib.request.urlopen", fake), mock.patch.dict(os.environ, environ, clear=True), \
             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -28,7 +28,13 @@ def run_cli(argv, replies=None, env=None):
             code = cli.main(argv)
         except SystemExit as exc:
             code = exc.code
-    return code, out.getvalue(), err.getvalue(), fake
+    return code, out.getvalue() if isinstance(out, io.StringIO) else None, err.getvalue(), fake
+
+
+def legacy_stdout():
+    """A stdout like a redirected one on Windows with Python 3.14 or older: a cp1252 code page."""
+    raw = io.BytesIO()
+    return raw, io.TextIOWrapper(raw, encoding="cp1252", newline="")
 
 
 class HelpTests(unittest.TestCase):
@@ -197,6 +203,35 @@ class RunTests(unittest.TestCase):
         self.assertIn("HTTP 402", err)
         self.assertIn("enough credit", err)
         self.assertNotIn(TOKEN, err)
+
+
+class LegacyCodePageTests(unittest.TestCase):
+    """Rows hold emoji and accented text; a cp1252 stdout must not crash or write non-UTF-8 bytes."""
+
+    ROW = dict(SAMPLE_ROW, name="Café – Crème ☕🚀")
+
+    def test_json_rows_reach_a_legacy_stdout_as_utf8(self):
+        raw, legacy = legacy_stdout()
+        code, _, err, _ = run_cli(["-c", "@examplechannel"], [run_object("SUCCEEDED"), [self.ROW]], out=legacy)
+        legacy.flush()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(raw.getvalue().decode("utf-8")), [self.ROW])
+
+    def test_csv_rows_reach_a_legacy_stdout_as_utf8(self):
+        raw, legacy = legacy_stdout()
+        code, _, err, _ = run_cli(["-c", "@examplechannel", "--format", "csv"],
+                                  [run_object("SUCCEEDED"), [self.ROW]], out=legacy)
+        legacy.flush()
+        self.assertEqual(code, 0, err)
+        rows = list(csv.DictReader(io.StringIO(raw.getvalue().decode("utf-8"))))
+        self.assertEqual(rows[0]["name"], "Café – Crème ☕🚀")
+
+    def test_dry_run_input_reaches_a_legacy_stdout_as_utf8(self):
+        raw, legacy = legacy_stdout()
+        code, _, err, _ = run_cli(["-k", "café ☕", "--dry-run"], env={}, out=legacy)
+        legacy.flush()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(raw.getvalue().decode("utf-8"))["searchKeywords"], ["café ☕"])
 
 
 class WriteRowsTests(unittest.TestCase):
