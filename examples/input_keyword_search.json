@@ -1,0 +1,6 @@
+{
+  "platforms": ["youtube"],
+  "searchKeywords": ["vegan meal prep"],
+  "maxCreators": 30,
+  "onlyWithEmail": true
+}

@@ -1,0 +1,15 @@
+{
+  "name": "youtube-channel-email-scraper",
+  "description": "YouTube email scraper and channel email finder: get the email a YouTuber published from an @handle or keyword. Python CLI for an Apify actor.",
+  "homepage": "https://apify.com/flash_scraper/creator-leads-scraper",
+  "topics": [
+    "youtube-email-scraper",
+    "youtube-scraper",
+    "email-scraper",
+    "email-finder",
+    "influencer-marketing",
+    "lead-generation",
+    "apify",
+    "python"
+  ]
+}

@@ -1,0 +1,5 @@
+# One YouTube channel per line: @handle, channel URL, UC... id or a video link.
+# Use with: python -m youtube_email_scraper --channels-file examples/channels.txt --max-creators 3
+@jameshoffmann
+@mkbhd
+@veritasium

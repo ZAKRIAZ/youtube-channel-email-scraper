@@ -1,0 +1,6 @@
+{
+  "platforms": ["youtube"],
+  "channels": ["@LinusTechTips"],
+  "maxCreators": 1,
+  "enrichEmails": true
+}
