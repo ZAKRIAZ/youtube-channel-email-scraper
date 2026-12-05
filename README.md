@@ -226,6 +226,11 @@ examples/                the real output row, example inputs, the apify-client q
 
 Run the tests from the repository root with `python -m unittest discover` (Python 3.9 or newer).
 
+## Guides
+
+- [YouTube Email Finder: Find YouTube Channel Emails by Keyword](https://zakriaz.github.io/flash-scrape-blog/find-youtube-tiktok-creator-emails/): how to find YouTube channel emails by keyword, and TikTok or Instagram emails by handle, in one run.
+- [Best YouTube Email Scrapers on Apify in 2026, Compared](https://zakriaz.github.io/flash-scrape-blog/best-youtube-email-scrapers-apify-2026/): a dated comparison of YouTube email scrapers on the Apify Store.
+
 ## License
 
 [MIT](LICENSE)
