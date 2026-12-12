@@ -4,6 +4,8 @@
 
 **How it works, plainly:** this repository is a small Python client and command line for the [Creator Leads Scraper](https://apify.com/flash_scraper/creator-leads-scraper) actor on Apify. It is published by Flash Scrape, the developer of that actor. Nothing is scraped on your machine: the client starts the actor on **your own Apify account** with **your own Apify API token** (the `APIFY_TOKEN` environment variable), waits for the run and downloads the rows. **Apify bills the run to your Apify account** at the actor's per-row price: from **$3.00 per 1,000 YouTube channels on the Apify Free plan** ([pricing](https://apify.com/flash_scraper/creator-leads-scraper/pricing)).
 
+![Real run: YouTube creators with business emails and email checks](assets/demo.gif)
+
 ## Quick start (Python)
 
 1. Create an Apify account, then create an API token in [Console > Settings > API & Integrations](https://console.apify.com/settings/integrations) ("Create a new token"; Apify shows its value only once).
