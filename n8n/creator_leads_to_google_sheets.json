@@ -1,0 +1,350 @@
+{
+  "name": "Find new YouTube creators with emails each week using Apify and Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly YouTube creator leads with emails\n\nFor brands, agencies and outreach teams prospecting YouTube creators in their niche.\n\n### How it works\n1. Every Monday at 08:00, **Set search settings** supplies your keywords and limits.\n2. **Find new creators on Apify** runs the [Creator Leads Scraper](https://apify.com/flash_scraper/creator-leads-scraper) Actor. It searches YouTube and looks for a published email in each channel's About text and on its linked website. Creators with no email, or one graded undeliverable, are dropped before billing. `onlyNewCreators` skips creators this search already delivered.\n3. **Map creator fields to columns** keeps name, channel, subscribers, email, email_status, website, country, lead_score (0-100), lead_grade, found_by and delivered_on.\n4. **Add or update leads in Google Sheets** matches on `channel`, so no channel gets a second row.\n\n### Setup\n1. Apify: Settings > API & Integrations > create a personal API token. In n8n, add a Header Auth credential (name `Authorization`, value `Bearer <your token>`) to the Apify node.\n2. Google Sheets: add a `Leads` tab with the 11 column names above in row 1. In the Sheets node, connect your account and pick the spreadsheet. That clears the tab and mapping: set Sheet `Leads`, Map Automatically, Column to match on `channel`.\n3. In **Set search settings**: `searchKeywords` (comma-separated), `maxCreators` (most creators billed per run, 1-300), `minFollowers` / `maxFollowers` (subscriber range, 0 = no limit).\n4. Click **Execute workflow** (a real, billed run), check the sheet, then publish.\n\n### Cost and limits\n$0.003 per delivered creator on the Apify free plan, less on paid plans (pricing on 2026-11-29). A week with nothing new adds no rows and bills no leads. New keywords or subscriber limits start a new search memory that can re-bill creators already in your sheet. Creators not delivered or re-found for 90 days are forgotten.",
+        "height": 1080,
+        "width": 600
+      },
+      "id": "372aca82-dac5-550b-b442-e7b73b0aefe6",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Find new creators each week\nYour keywords and limits live in **Set search settings**. Apify returns creators with an email that this search has not delivered yet. The run is capped at 4 minutes to stay inside the 5-minute limit of Apify's sync API.",
+        "height": 420,
+        "width": 760,
+        "color": 7
+      },
+      "id": "e9884d62-0d96-5e25-85c9-7d6eea481c77",
+      "name": "Section 1 find",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Save leads to Google Sheets\nEach creator becomes one row with 11 columns. A new channel is appended; a channel already in the sheet is updated in place, and columns you add yourself are left alone.",
+        "height": 420,
+        "width": 560,
+        "color": 7
+      },
+      "id": "d6dbee01-9551-5dec-90cc-2117cda9d13a",
+      "name": "Section 2 save",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## If a run fails\nAn Apify error stops the workflow here. Creators an Apify run already delivered stay billed and remembered, so later runs skip them, even if they never reached the sheet (for example after 3 failed sheet writes). Export them from that run's dataset in Apify Console. Keep Retry On Fail off on the Apify node: each retry starts another run.",
+        "height": 440,
+        "width": 480,
+        "color": 3
+      },
+      "id": "e593c6bd-12bc-53a0-98e7-c2527d1b95cd",
+      "name": "Warning run fails",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a60e55ca-c505-5551-95cc-7ed8a6eabbcc",
+      "name": "Run every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -20,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d881643d-7c77-532a-b8ca-0a7bd3cbade1",
+              "name": "searchKeywords",
+              "value": "home espresso, latte art",
+              "type": "string"
+            },
+            {
+              "id": "47793eff-7d91-59f6-8e19-f1df2bccaa49",
+              "name": "maxCreators",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "2ab78e2c-8105-59c8-b541-0971c8a0e51a",
+              "name": "minFollowers",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "076314f3-dddd-52b3-b300-353dd205462a",
+              "name": "maxFollowers",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e361c8a1-2d3d-512a-9c00-5303bb386e99",
+      "name": "Set search settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/flash_scraper~creator-leads-scraper/run-sync-get-dataset-items?timeout=240",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platforms\": [\"youtube\"],\n  \"searchKeywords\": {{ JSON.stringify(String($json.searchKeywords || '').trim().split(/\\s*,\\s*/)) }},\n  \"maxCreators\": {{ Number($json.maxCreators) || 20 }},\n  \"minFollowers\": {{ Number($json.minFollowers) || 0 }},\n  \"maxFollowers\": {{ Number($json.maxFollowers) || 0 }},\n  \"onlyWithEmail\": true,\n  \"onlyVerifiedEmail\": true,\n  \"onlyNewCreators\": true,\n  \"enrichEmails\": true\n}",
+        "options": {
+          "timeout": 330000
+        }
+      },
+      "id": "a71b47f3-a1cf-5b27-b400-e8fd92e218a3",
+      "name": "Find new creators on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        40
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b97e5099-a0c8-54a3-a8dc-13330a42fa6e",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "037c3833-45b4-5543-af79-cf3d21180e8b",
+              "name": "channel",
+              "value": "={{ $json.profile_url }}",
+              "type": "string"
+            },
+            {
+              "id": "dc9db2da-900e-5a93-a633-d64d3920acee",
+              "name": "subscribers",
+              "value": "={{ $json.followers }}",
+              "type": "number"
+            },
+            {
+              "id": "57b672e1-d789-57ef-88d7-4a140a37b057",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "bcbd74cb-8f69-57a9-badd-1c8699c3135e",
+              "name": "email_status",
+              "value": "={{ $json.email_status }}",
+              "type": "string"
+            },
+            {
+              "id": "25d0421a-e2b1-5693-ab84-7f93f967936d",
+              "name": "website",
+              "value": "={{ $json.website }}",
+              "type": "string"
+            },
+            {
+              "id": "ed5fe0c1-4cef-59aa-9c1f-a3e15b56a38f",
+              "name": "country",
+              "value": "={{ $json.country }}",
+              "type": "string"
+            },
+            {
+              "id": "36dd6d8a-2498-50b1-92e0-d252ea22cc50",
+              "name": "lead_score",
+              "value": "={{ $json.lead_score }}",
+              "type": "number"
+            },
+            {
+              "id": "3c6c96ba-e882-5265-8384-3227261e0010",
+              "name": "lead_grade",
+              "value": "={{ $json.lead_grade }}",
+              "type": "string"
+            },
+            {
+              "id": "f4d00540-20bc-52e2-b0d1-46802f7b37e5",
+              "name": "found_by",
+              "value": "={{ $json.matched_keyword }}",
+              "type": "string"
+            },
+            {
+              "id": "bb3b992b-6261-5e30-bf1c-88ca8d004c8a",
+              "name": "delivered_on",
+              "value": "={{ $now.toISODate() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4d96da31-d1ae-5c84-b2fe-99443f92e485",
+      "name": "Map creator fields to columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "channel"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "d6669504-0e91-5157-a544-475cf028f063",
+      "name": "Add or update leads in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "errorMessage": "=The Apify call failed, so no rows were written: {{ $json.error.message || $json.error }}. Possible causes: a wrong token, no Apify credit, invalid settings or a run over 5 minutes. Creators that an Apify run already delivered are billed and remembered by this search: export them from that run's dataset in Apify Console."
+      },
+      "id": "74c89c24-f091-5202-b387-1e70d35f99f2",
+      "name": "Stop with recovery steps",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        700,
+        540
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search settings": {
+      "main": [
+        [
+          {
+            "node": "Find new creators on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find new creators on Apify": {
+      "main": [
+        [
+          {
+            "node": "Map creator fields to columns",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop with recovery steps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map creator fields to columns": {
+      "main": [
+        [
+          {
+            "node": "Add or update leads in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -215,6 +215,7 @@ The actor collects only public data that anyone can see without logging in. How 
 
 ## Other ways to run it
 
+- **n8n (no code, on a schedule):** import the ready-made workflow in [`n8n/`](n8n/): it runs the actor and writes new rows to Google Sheets ([setup](n8n/README.md)).
 - **No code:** open the [actor page](https://apify.com/flash_scraper/creator-leads-scraper) and run it in Apify Console, or start from the example task [Find fitness YouTube creators with emails](https://apify.com/flash_scraper/creator-leads-scraper/examples/fitness-youtube-creators-emails).
 - **AI agents (Claude, ChatGPT, Cursor):** connect the Apify MCP server at `https://mcp.apify.com?tools=flash_scraper/creator-leads-scraper`.
 
