@@ -2,7 +2,7 @@
 
 **Find a YouTuber's email address from their channel @handle, URL or a niche keyword.** A YouTube email scraper and YouTube channel email finder for creator outreach: each channel comes back as one row with the email the creator published (in the About text, a recent video description or on their linked website, MX-checked), plus subscribers, website, social links and a 0-100 lead score.
 
-**How it works, plainly:** this repository is a small Python client and command line for the [Creator Leads Scraper](https://apify.com/flash_scraper/creator-leads-scraper) actor on Apify. It is published by Flash Scrape, the developer of that actor. Nothing is scraped on your machine: the client starts the actor on **your own Apify account** with **your own Apify API token** (the `APIFY_TOKEN` environment variable), waits for the run and downloads the rows. **Apify bills the run to your Apify account** at the actor's per-row price: from **$3.00 per 1,000 YouTube channels on the Apify Free plan** ([pricing](https://apify.com/flash_scraper/creator-leads-scraper/pricing)).
+**How it works, plainly:** this repository is a small Python client and command line for the [YouTube Email Scraper: Creator & Channel Email Finder + TikTok](https://apify.com/flash_scraper/creator-leads-scraper) actor on Apify. It is published by Flash Scrape, the developer of that actor. Nothing is scraped on your machine: the client starts the actor on **your own Apify account** with **your own Apify API token** (the `APIFY_TOKEN` environment variable), waits for the run and downloads the rows. **Apify bills the run to your Apify account** at the actor's per-row price: from **$3.00 per 1,000 YouTube channels on the Apify Free plan** ([pricing](https://apify.com/flash_scraper/creator-leads-scraper/pricing)).
 
 ![Real run: YouTube creators with business emails and email checks](assets/demo.gif)
 
@@ -162,7 +162,7 @@ The best address is then graded in `email_status` (`deliverable`, `risky`, `unde
 
 ## Pricing
 
-You pay per row delivered after your filters. These are the prices on the actor's [pricing tab](https://apify.com/flash_scraper/creator-leads-scraper/pricing) on 2026-12-04; the tab is authoritative, and the columns are Apify plans.
+You pay per row delivered after your filters. These are the prices on the actor's [pricing tab](https://apify.com/flash_scraper/creator-leads-scraper/pricing), read 2026-12-18 from the public Apify Store API; the tab is authoritative, and the columns are Apify plans.
 
 | What is charged | Free | Starter | Scale | Business |
 |---|---|---|---|---|
